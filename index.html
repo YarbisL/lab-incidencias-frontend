@@ -1,0 +1,59 @@
+<!-- frontend/index.html -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Incidencias Lab ENP 2</title>
+</head>
+<body>
+  <h1>Reportar incidencia</h1>
+  <form id="form-reporte">
+    <input name="equipo_num" placeholder="PC-14" required />
+    <select name="tipo_falla">
+      <option value="hardware">Hardware</option>
+      <option value="red">Red</option>
+      <option value="perifericos">Periféricos</option>
+      <option value="software">Software</option>
+      <option value="otro">Otro</option>
+    </select>
+    <select name="prioridad">
+      <option value="baja">Baja</option>
+      <option value="media" selected>Media</option>
+      <option value="alta">Alta</option>
+      <option value="critica">Crítica</option>
+    </select>
+    <textarea name="descripcion" placeholder="Describe la falla..." required></textarea>
+    <button type="submit">Enviar reporte</button>
+  </form>
+  <pre id="resultado-folio"></pre>
+
+  <h2>Consultar folio</h2>
+  <input id="input-folio" placeholder="ENP2-20261227-XXXX" />
+  <button id="btn-buscar" type="button">Buscar</button>
+  <pre id="resultado-consulta"></pre>
+
+  <script src="js/config.js"></script>
+  <script>
+    const API = window.API_BASE_URL;
+    document.getElementById('form-reporte').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch(`${API}/crear_reporte.php`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      document.getElementById('resultado-folio').textContent = JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById('btn-buscar').addEventListener('click', async () => {
+      const folio = encodeURIComponent(document.getElementById('input-folio').value.trim());
+      const res = await fetch(`${API}/consultar_folio.php?folio=${folio}`);
+      const data = await res.json();
+      document.getElementById('resultado-consulta').textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>
